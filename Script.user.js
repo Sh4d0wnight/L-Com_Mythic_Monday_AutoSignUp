@@ -29,21 +29,39 @@ const aria_label_field = 'div[aria-label="%s"]';
     GM_addStyle(css);
 
     const html = GM_getResourceText("POPUP_HTML");
-    const popup = document.createElement("div");
+    const popup = document.createElement("iframe");
     popup.id = "popup";
-    popup.innerHTML = html;
+    Object.assign(popup.style, {
+        position: "fixed",
+        top: "20px",
+        right: "20px",
+        width: "350px",       // Adjust width to fit your POPUP_HTML
+        height: "420px",      // Adjust height to fit your POPUP_HTML
+        border: "none",
+        borderRadius: "8px",
+        boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
+        zIndex: "999999",
+        backgroundColor: "#fff"
+    });
     document.body.appendChild(popup);
 
+    const parsed = new popup.contentWindow.DOMParser().parseFromString(html, "text/html");
+    const style = iframeDoc.createElement("style");
+    style.textContent = css;
+    iframeDoc.head.appendChild(style);
+    iframeDoc.body.replaceChildren(...parsed.body.childNodes);
+
     const fillButton = document.getElementById("mm-fill-btn");
-    fillButton.addEventListener("click", () => {
-        const DiscordTag = document.getElementById("mm-discord").value;
-        const CharacterName = document.getElementById("mm-charname").value;
-        const KeyLevel = document.getElementById("mm-keylevel").value;
-        const realm = document.getElementById("mm-realm").value;
+    if (fillButton) {
+        fillButton.addEventListener("click", () => {
+            const DiscordTag = document.getElementById("mm-discord").value;
+            const CharacterName = document.getElementById("mm-charname").value;
+            const KeyLevel = document.getElementById("mm-keylevel").value;
+            const realm = document.getElementById("mm-realm").value;
 
-        FillingForm(realm, DiscordTag, CharacterName, KeyLevel);
-    });
-
+            FillingForm(realm, DiscordTag, CharacterName, KeyLevel);
+        });
+    }
 })();
 
 async function FillingForm(realm, DiscordTag, CharacterName, KeyLevel) {
