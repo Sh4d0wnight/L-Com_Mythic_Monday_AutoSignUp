@@ -6,7 +6,8 @@
 // @resource POPUP_HTML https://raw.githubusercontent.com/Sh4d0wnight/L-Com_Mythic_Monday_AutoSignUp/refs/heads/main/popup.html
 // @resource POPUP_CSS https://raw.githubusercontent.com/Sh4d0wnight/L-Com_Mythic_Monday_AutoSignUp/refs/heads/main/design.css
 // @require https://raw.githubusercontent.com/Sh4d0wnight/L-Com_Mythic_Monday_AutoSignUp/refs/heads/main/Mapper.js
-// @grant none
+// @grant  GM_getResourceText
+// @grant  GM_addStyle
 // ==/UserScript==
 
 (async function () {
