@@ -10,35 +10,61 @@
 // @grant  GM_addStyle
 // ==/UserScript==
 
+const SearchHeading = "Mythischer Montag";
+//Input Felder IDs über aria-labelledby
+const DC_Tag_input_field = 'input[aria-labelledby="i1 i4"]';
+const Char_name_input_field = 'input[aria-labelledby="i6 i9"]';
+const Key_level_input_field = 'input[aria-labelledby="i23 i26"]';
+const gear_lvl_input_field = 'input[aria-labelledby="i45 i48"]';
+const aria_label_field = 'div[aria-label="%s"]';
+
 (async function () {
     "use strict";
-    const SearchHeading = "Mythischer Montag";
-    //Input Felder IDs über aria-labelledby
-    const DC_Tag_input_field = 'input[aria-labelledby="i1 i4"]';
-    const Char_name_input_field = 'input[aria-labelledby="i6 i9"]';
-    const Key_level_input_field = 'input[aria-labelledby="i23 i26"]';
-    const gear_lvl_input_field = 'input[aria-labelledby="i45 i48"]';
-
-    const aria_label_field = 'div[aria-label="%s"]';
 
     if (!matchStarttext(SearchHeading)) {
         return;
     }
 
-    console.log(matchStarttext(SearchHeading));
-    console.log("Script is running");
-    const character_data = await character_data_fetcher({realm: "antonidas", name: "Testuser"});
+    const css = GM_getResourceText("POPUP_CSS");
+    GM_addStyle(css);
 
-    console.log("DC Tag hinzufügen");
-    insertText(DC_Tag_input_field, "Testuser");
-    insertText(Char_name_input_field, "Test-Test");
-    insertText(Key_level_input_field, "+16");
-    insertText(gear_lvl_input_field, character_data.gear.item_level_equipped);
-    clickCheckbox(data_mapper(character_data.class, class_mapper, aria_label_field));
-    clickCheckbox(data_mapper(character_data.active_spec_role, role_mapper, aria_label_field));
+    const html = GM_getResourceText("POPUP_HTML");
+    const popup = document.createElement("div");
+    popup.id = "popup";
+    popup.innerHTML = html;
+    document.body.appendChild(popup);
+
+    const fillButton = document.getElementById("mm-fill-btn");
+    fillButton.addEventListener("click", () => {
+        const DiscordTag = document.getElementById("mm-discord").value;
+        const CharacterName = document.getElementById("mm-charname").value;
+        const KeyLevel = document.getElementById("mm-keylevel").value;
+        const realm = document.getElementById("mm-realm").value;
+
+        FillingForm(realm, DiscordTag, CharacterName, KeyLevel);
+    });
 
 })();
 
+async function FillingForm(realm, DiscordTag, CharacterName, KeyLevel) {
+    const character_data = await character_data_fetcher({realm: realm, name: CharacterName});
+
+    console.log("DC Tag hinzufügen");
+    insertText(DC_Tag_input_field, DiscordTag);
+    insertText(Char_name_input_field, CharacterName + "-" + realm);
+    insertText(Key_level_input_field, KeyLevel);
+    insertText(gear_lvl_input_field, character_data.gear.item_level_equipped);
+    if (character_data.active_spec_name === "Augmentation") {
+        character_data.class = "Evoker (Augmentation)";
+    }
+
+    if (character_data.active_spec_role === "DPS") {
+        character_data.active_spec_role = data_mapper(character_data.active_spec, specTypeMap, "%s");
+    }
+
+    clickCheckbox(data_mapper(character_data.class, class_mapper, aria_label_field));
+    clickCheckbox(data_mapper(character_data.active_spec_role, role_mapper, aria_label_field));
+}
 
 function matchStarttext(SearchHeading){
     const headings = document.querySelectorAll('[role="heading"][aria-level="1"]')
