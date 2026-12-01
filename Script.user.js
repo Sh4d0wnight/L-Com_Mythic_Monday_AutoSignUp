@@ -35,8 +35,8 @@ const aria_label_field = 'div[aria-label="%s"]';
         position: "fixed",
         top: "20px",
         right: "20px",
-        width: "350px",       // Adjust width to fit your POPUP_HTML
-        height: "420px",      // Adjust height to fit your POPUP_HTML
+        width: "350px",
+        height: "420px",
         border: "none",
         borderRadius: "8px",
         boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
@@ -45,19 +45,31 @@ const aria_label_field = 'div[aria-label="%s"]';
     });
     document.body.appendChild(popup);
 
-    const parsed = new popup.contentWindow.DOMParser().parseFromString(html, "text/html");
-    const style = iframeDoc.createElement("style");
-    style.textContent = css;
-    iframeDoc.head.appendChild(style);
-    iframeDoc.body.replaceChildren(...parsed.body.childNodes);
+    const iframeDoc = popup.contentDocument;
+    const iframeWin = popup.contentWindow;
 
-    const fillButton = document.getElementById("mm-fill-btn");
+    let safeHtml = html;
+    if (iframeWin.trustedTypes && iframeWin.trustedTypes.createPolicy) {
+        const policy = iframeWin.trustedTypes.createPolicy("mm-popup", {
+            createHTML: (str) => str
+        });
+        safeHtml = policy.createHTML(html);
+    }
+
+    iframeDoc.body.innerHTML = safeHtml;
+
+    const styleEl = iframeDoc.createElement("style");
+    styleEl.textContent = css;
+    iframeDoc.head.appendChild(styleEl);
+
+
+    const fillButton = iframeDoc.getElementById("mm-fill-btn");
     if (fillButton) {
         fillButton.addEventListener("click", () => {
-            const DiscordTag = document.getElementById("mm-discord").value;
-            const CharacterName = document.getElementById("mm-charname").value;
-            const KeyLevel = document.getElementById("mm-keylevel").value;
-            const realm = document.getElementById("mm-realm").value;
+            const DiscordTag = iframeDoc.getElementById("mm-discord").value;
+            const CharacterName = iframeDoc.getElementById("mm-charname").value;
+            const KeyLevel = iframeDoc.getElementById("mm-keylevel").value;
+            const realm = iframeDoc.getElementById("mm-realm").value;
 
             FillingForm(realm, DiscordTag, CharacterName, KeyLevel);
         });
